@@ -1,0 +1,42 @@
+name: Build Lizardio APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'LizardioAndroid_v4.0.0.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extraer proyecto
+        run: |
+          unzip LizardioAndroid_v4.0.0.zip -d extracted
+          find extracted -name settings.gradle.kts
+
+      - name: Compilar APK
+        run: |
+          cd extracted/LizardioAndroid
+          gradle assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lizardio-APK
+          path: extracted/LizardioAndroid/app/build/outputs/apk/debug/*.apk
